@@ -2,6 +2,24 @@ import torch
 import numpy as np
 
 from . import bridge_helpers as bh
+from .vectors_net import VectorsNetNorm
+
+
+def load_model(path, device="cpu"):
+    """Load a trained model from a weights file.
+
+    The layer sizes (n_hid, emb_dim, pred_dim) are read from the weights, so the same call
+    works for model.pth, model_32_64_256.pth and model_128_256_1024.pth."""
+    state = torch.load(path, map_location=device)
+    net = VectorsNetNorm(
+        n_hid=state["emb3.weight"].shape[0],
+        emb_dim=state["emb1.weight"].shape[0],
+        pred_dim=state["hid1.weight"].shape[0],
+    )
+    net.load_state_dict(state)
+    net.eval()
+    return net.to(device)
+
 
 def predict_tricks(net, hand_n_pbn, hand_s_pbn):
     """Predict the number of tricks for two given hands.
